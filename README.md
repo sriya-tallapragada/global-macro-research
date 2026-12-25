@@ -1,0 +1,25 @@
+# US Treasury systematic macro research
+Data retrieved 24 December 2026. Fixed sample: January 1990–November 2026 (last completed month). Monthly predictions January 2001–November 2026, of which 307 have realized targets through November 2026. November 2025 omitted from matched forecasts because of missing macro input; the main quarter-end backtest is unaffected. 129 usable development observations, ending September 2000.
+
+## Reproduce
+Python 3.10 or higher, with curl if downloading.
+```
+pip install numpy pandas scipy scikit-learn matplotlib openpyxl
+python treasury_algorithm.py
+```
+The raw files used in the original run are included. Use `python treasury_algorithm.py --download` for refreshed source data; results can change because sources revise historical values. The date cutoff remains fixed in the script.
+Results are written to results/. The PNG includes the development lag correlations, out-of-sample forecasts, excess wealth and forecast benchmark comparison.
+
+## Data and target
+- FRED: DGS10, DGS2, DGS3MO (Fed H.15), DCOILWTICO (EIA WTI), CPIAUCNS (BLS unadjusted CPI). CSV source pattern https://fred.stlouisfed.org/graph/fredgraph.csv?id=SERIES
+- Federal Reserve Board staff Gürkaynak–Sack–Wright fitted yield curve: https://www.federalreserve.gov/data/yield-curve-tables/feds200628.csv and https://www.federalreserve.gov/econres/feds/the-us-treasury-yield-curve-1961-to-the-present.htm
+- Philadelphia Fed Real-Time Data Set for Macroeconomists: industrial production and nonfarm payrolls monthly vintages, https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/ipt and https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/employ . Vintage month is available by that month's end; growth is computed only from the vintage available in the preceding month. Growth rates use annualized simple 3-month change, not compounded annualization.
+- Last common quote date of each calendar month. The model trades a synthetic zero-coupon 10-year position (STRIPS-like, not an actual coupon Treasury or futures contract). A three-month hold leaves a 9.75-year bond. The market-implied forward break-even yield is (10*y10 - .25*c)/9.75, where c is the 3-month Treasury cash rate approximated as continuously compounded. Target = 100*(realized y9.75 - forward y9.75) in basis points, when yields are expressed in percentage points. Forward is a pricing benchmark, not a pure physical expectation: risk premia and convexity matter.
+- Long excess return = exp((10*y10 - 9.75*y9.75_future)/100) - exp(.25*c/100). Fixed 0.25-year approximation. Short uses negative of the long excess return. This assumes symmetric financing/borrow and mark-to-model prices, not actual executable STRIPS or futures. Each active quarter pays 10 return-bps roundtrip; sensitivity 0 and 25 bps. Compounded excess wealth is a stylized collateral-normalized hypothetical account, not a total portfolio return; collateral interest is excluded.
+- At entry month t, all predictors use market data through t-1, CPI through t-2, and macro vintages t-1. Training windows stop at t-4 origins (targets fully known by t-1). Standardization and ridge fitting use only expanding historical training data. Fixed ridge alpha 10 and 15bp symmetric threshold, no empirical optimization. Primary quarter-end strategy has 102 non-overlapping observations. Other phases are matched forecast samples, excluding missing predictions; phase 2 has one missing quarter entry and its annualization counts observed quarters only.
+- Remaining hindsight risks: GSW was first published in 2006 and current curve history is revised/model fitted; unadjusted CPI can be corrected, other market data can be corrected; no actual as-of quote archive was verified. No GDP, fiscal, term-premium or consensus-surprise feature is included. This is a conservative timing-aware historical reconstruction rather than a fully verified point-in-time tradable backtest.
+
+## Results
+Macro + market: RMSE 47.40bp, R² relative to forward -4.90%, directional accuracy 54.07%, active accuracy 57.14% on 91 monthly predictions. Market-only RMSE 46.10bp, forward RMSE 46.28bp, unchanged yield RMSE 44.72bp. HAC loss-difference p for macro vs forward 0.399 (not superior); for market-only 0.821. No predictor significant at 5% in initial HAC OLS; these are descriptive associations, not causal estimates.
+Quarter-end macro strategy: 13 long, 14 short, 75 flat; annual compounded excess return 0.45%, volatility 5.47%, Sharpe 0.11, quarterly max drawdown -20.83%; always long 2.21%, Sharpe 0.27. Macro annual return by entry period: 2001–07 +1.73%, 2008–19 +0.78%, 2020–26 -1.50%. At 25bp assumed cost the macro annual return is 0.29%. Simple mean quarterly return t-stat 0.55, approximate iid 95% CI for arithmetic annualized mean -1.55% to +2.74% (not serial-correlation robust). This does not establish an investable edge.
+Last complete entry 30 Nov 2026: 10-year par 4.93%, 10-year zero 4.9667%, forward 9.75-year 4.9845%, macro forecast miss -6.97bp, forecast 4.9148%, neutral at +/-15bp. No December market recommendation.
