@@ -2,7 +2,7 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-st.set_page_config(page_title='US Treasury | Macro Research', layout='wide')
+st.set_page_config(page_title='Global Macro & Fixed Income Research', layout='wide')
 ROOT = Path(__file__).resolve().parent
 @st.cache_data
 def load(name):
@@ -14,8 +14,8 @@ b = load('backtest_metrics')
 t = load('quarterly_trades')
 latest = p.iloc[-1]
 base = b.query("phase == 0 and model == 'macro_ridge' and roundtrip_cost_bp == 10").iloc[0]
-st.title("Sriya's dashboard")
-st.subheader('US Treasury | Systematic Macro Research')
+st.title("Global Macro & Fixed Income Research")
+st.caption("Developed by Sriya Tallapraga | University Of Pennsylvania")
 st.caption('10-year Treasury • Three-month horizon • Historical research snapshot, not live market data')
 st.info('Research conclusion: the macro model did not establish a reliable out-of-sample edge over market benchmarks.')
 a,c,d,e = st.columns(4)
