@@ -17,14 +17,14 @@ base = b.query("phase == 0 and model == 'macro_ridge' and roundtrip_cost_bp == 1
 st.title("Global Macro & Fixed Income Research")
 st.caption("Developed by Sriya Tallapraga | University Of Pennsylvania")
 st.caption('10-year Treasury • Three-month horizon • Historical research snapshot, not live market data')
-st.info('Research conclusion: the macro model did not establish a reliable out-of-sample edge over market benchmarks.')
+st.info('Research objective: Identify and test systematic investment opportunities in government bonds using macroeconomic fundamentals, market-implied expectations and quantitative forecasting.')
 a,c,d,e = st.columns(4)
 a.metric('Latest 10Y par yield', f'{latest.par10:.2f}%')
 c.metric('Market-implied forward', f'{latest.forward975:.3f}%')
 d.metric('Macro forecast', f'{latest.forward975 + latest.macro_ridge/100:.3f}%')
 e.metric('Forecast vs forward', f'{latest.macro_ridge:+.2f} bp')
 st.caption(f'Snapshot: {latest.entry_date}. Forward and forecast refer to the remaining 9.75-year zero-coupon yield in three months.')
-research, stats, signals, backtest, lab, methods = st.tabs(['Economic data','Statistical laboratory','Forecasts & signals','Backtesting','Interactive model V2','Methodology'])
+research, stats, signals, backtest, lab, methods = st.tabs(['Economic data','Statistical laboratory','Forecasts & signals','Backtesting','Quantitative Model Builder','Methodology'])
 with research:
     x = load('monthly_model_inputs').rename(columns={'Unnamed: 0':'month'}).set_index('month')
     choices = ['DGS10','DGS2','DGS3MO','cpi_yoy','cpi_accel_6m','ip_growth_3m','payroll_growth_3m','oil_momentum_3m','slope_10_2','slope_2_3m']
@@ -56,6 +56,7 @@ with signals:
     st.dataframe(f, use_container_width=True)
     st.dataframe(load('forecast_tests'), use_container_width=True)
 with backtest:
+    st.info('Research conclusion (original model): the macro model did not establish a reliable out-of-sample edge over market benchmarks.')
     a,c,d = st.columns(3)
     a.metric('Annualized net excess return', f'{base.annual_return:.2%}')
     c.metric('Sharpe ratio', f'{base.sharpe:.2f}')
